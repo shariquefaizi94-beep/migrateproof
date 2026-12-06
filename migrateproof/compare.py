@@ -161,7 +161,12 @@ def compare_probe(old_jar: Path, new_jar: Path, probe: Probe, work: Path, timeou
         if probe.intended_change:
             result.reason += f" Marked intended: {probe.intended_change}"
     elif errors:
-        result.reason = f"{errors} input(s) could not be run in one of the JARs."
+        texts = " ".join(x.value for x in old + new if x.kind == "error")
+        if "UnsupportedClassVersionError" in texts:
+            result.reason = (f"A JAR was compiled for a newer Java than the one running ({java_version()}). "
+                             "Run MigrateProof with a JDK at least as new as both JARs.")
+        else:
+            result.reason = f"{errors} input(s) could not be run in one of the JARs."
     else:
         result.verdict = PRESERVED
         n = len(probe.inputs)

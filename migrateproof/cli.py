@@ -68,7 +68,7 @@ def cmd_probes(args) -> int:
 
 
 def cmd_demo(args) -> int:
-    print("Comparing legacy-bank-v1.jar (Java 8) with legacy-bank-v2.jar (the same library after an AI-assisted Java 21 upgrade)")
+    print("Comparing legacy-bank-v1.jar (Java 8) with legacy-bank-v2.jar (the same library after an AI-assisted upgrade to modern Java 17+)")
     print("Probes: generated automatically, plus the JarProof claims written for v1\n")
     run_diff(str(EXAMPLES / "legacy-bank-v1.jar"), str(EXAMPLES / "legacy-bank-v2.jar"),
              [str(EXAMPLES / "legacy-bank.claims.json")], True, args.out, args.timeout, args.jobs, args.max_inputs)

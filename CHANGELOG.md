@@ -20,7 +20,7 @@ All notable changes are documented here. The format follows
   old-versus-new evidence, return-type changes, added methods and rename hints.
 - JSON, Markdown and HTML reports; CLI (`diff`, `probes`, `demo`, `mcp`) with `--strict` for CI.
 - MCP server with `migrateproof_diff` and `migrateproof_probes`.
-- Demo: a Java 8 banking library and its AI-assisted Java 21 upgrade with four regressions.
+- Demo: a Java 8 banking library and its AI-assisted upgrade to modern Java (17+) with four regressions.
 
 [Unreleased]: https://github.com/shariquefaizi94-beep/migrateproof/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/shariquefaizi94-beep/migrateproof/releases/tag/v0.1.0

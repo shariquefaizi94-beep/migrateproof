@@ -1,5 +1,6 @@
 #!/usr/bin/env sh
-# Builds the two demo JARs: the legacy Java 8 library (v1) and its "AI-upgraded" Java 21 version (v2).
+# Builds the two demo JARs: the legacy Java 8 library (v1) and its "AI-upgraded" modern Java version (v2).
+# v2 targets Java 17 bytecode so the demo runs on any JDK 17+.
 set -eu
 cd "$(dirname "$0")"
 build() {
@@ -10,4 +11,4 @@ build() {
   echo "Built migrateproof/examples/$3 (Java $2 bytecode)"
 }
 build v1-src 8 legacy-bank-v1.jar
-build v2-src 21 legacy-bank-v2.jar
+build v2-src 17 legacy-bank-v2.jar

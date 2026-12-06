@@ -20,7 +20,7 @@
 
 <img src="assets/report.png" alt="MigrateProof report comparing legacy-bank-v1.jar with legacy-bank-v2.jar: behaviour not preserved, 3 methods changed, 1 removed, 4 identical, 260 inputs compared. A removed method canWithdraw is flagged as renamed to isWithdrawalAllowed; isValid now rejects spaced IBANs the old version accepted; BusinessDays.between now counts the end date" width="100%">
 
-<sub>The bundled demo: a Java 8 banking library and its AI-assisted Java 21 upgrade. The new code compiles, looks cleaner and passes a quick review, and still changes behaviour in four places.</sub>
+<sub>The bundled demo: a Java 8 banking library and its AI-assisted upgrade to modern Java (17+). The new code compiles, looks cleaner and passes a quick review, and still changes behaviour in four places.</sub>
 
 </div>
 
@@ -38,7 +38,7 @@ But legacy systems rarely have tests for the behaviour that matters: the roundin
 | The upgrade… | Looked like | MigrateProof found |
 |---|---|---|
 | "Clarified" interest arithmetic | a tidy refactor | ❌ rounding switched from banker's to half-up: `monthlyInterest(12.00, 12.5)` was `0.12`, now `0.13` |
-| Replaced a date loop with `datesUntil` | idiomatic Java 21 | ❌ the end date is now counted: 7 Dec → 14 Dec was `5` working days, now `6` |
+| Replaced a date loop with `datesUntil` | idiomatic modern Java | ❌ the end date is now counted: 7 Dec → 14 Dec was `5` working days, now `6` |
 | Used `strip()` to clean account numbers | modern string API | ❌ spaced IBANs such as `"GB82 WEST 1234 5698 7654 32"` were valid, now rejected |
 | Renamed `canWithdraw` for clarity | better naming | 🚫 a removed public method; every caller breaks (rename detected) |
 | Rewrote fees, retries, status rules | modern syntax | ✅ identical on every input, which is just as valuable to know |
@@ -154,6 +154,7 @@ Use it on software you own or are authorised to analyse. See [SECURITY.md](SECUR
 - Arguments must be constructible from JSON: primitives, strings, BigDecimal, java.time, enums and arrays. Methods that need complex objects, a database or a network are skipped and listed in `report.json`.
 - Instance methods need a no-argument constructor, or one given in a probes file.
 - Each method runs in a fresh JVM, so state shared across methods is not compared.
+- Run MigrateProof with a JDK at least as new as both JARs (for a Java 21 build, use JDK 21). It tells you if one is too old.
 
 ## Roadmap
 
