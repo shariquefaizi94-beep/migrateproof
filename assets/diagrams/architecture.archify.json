@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "MigrateProof — the old JAR decides whether behaviour survived",
+    "output": "migrateproof-architecture.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": { "url": "https://github.com/shariquefaizi94-beep/migrateproof", "provider": "github", "link_mode": "web", "revision": "69f59d1b3ad528c72a831548cd8df4e65d81c446" }
+  },
+  "layout": { "mode": "grid", "cellW": 210, "cellH": 64, "gapX": 110, "gapY": 52 },
+  "components": [
+    { "id": "old", "type": "database", "label": "Old JAR", "sublabel": "Java 8 · the reference", "row": 0, "col": 0, "size": [210, 64] },
+    { "id": "agent", "type": "cloud", "label": "AI-assisted upgrade", "sublabel": "agent, OpenRewrite or human", "row": 0, "col": 1, "size": [210, 64] },
+    { "id": "new", "type": "database", "label": "New JAR", "sublabel": "Java 21 · to be proven", "row": 0, "col": 2, "size": [210, 64] },
+    { "id": "auto", "type": "backend", "label": "Input generator", "sublabel": "boundaries, enums, bytecode constants", "row": 1, "col": 0, "size": [210, 64],
+      "sources": [{ "path": "migrateproof/probes.py", "line": 135, "label": "scan()" }, { "path": "migrateproof/probes.py", "line": 188, "label": "auto_probes()" }] },
+    { "id": "files", "type": "database", "label": "Probe and claims files", "sublabel": "optional domain inputs", "row": 1, "col": 1, "size": [210, 64],
+      "sources": [{ "path": "migrateproof/probes.py", "line": 72, "label": "parse()" }] },
+    { "id": "merge", "type": "backend", "label": "Probe plan", "sublabel": "one probe per method", "row": 2, "col": 0, "size": [210, 64],
+      "sources": [{ "path": "migrateproof/probes.py", "line": 228, "label": "merge()" }] },
+    { "id": "run", "type": "security", "label": "Twin JVM runs", "sublabel": "same inputs, both JARs", "tag": "old JAR is the oracle", "row": 2, "col": 1, "size": [210, 64],
+      "explanation": "Each method's generated JarProof test program runs against the old and the new JAR in separate JVMs; no expected values are needed because the old JAR defines correct behaviour.",
+      "sources": [{ "path": "migrateproof/compare.py", "line": 111, "label": "compare_probe()" }] },
+    { "id": "api", "type": "backend", "label": "API surface diff", "sublabel": "removed, added, rename hints", "row": 1, "col": 2, "size": [210, 64],
+      "sources": [{ "path": "migrateproof/compare.py", "line": 212, "label": "api_changes()" }] },
+    { "id": "report", "type": "frontend", "label": "Evidence report", "sublabel": "PRESERVED · CHANGED · REMOVED", "row": 2, "col": 2, "size": [210, 64],
+      "sources": [{ "path": "migrateproof/report.py", "line": 78, "label": "HTML report" }, { "path": "migrateproof/cli.py", "line": 20, "label": "run_diff()" }] }
+  ],
+  "connections": [
+    { "id": "old-agent", "from": "old", "to": "agent", "label": "source", "variant": "dashed" },
+    { "id": "agent-new", "from": "agent", "to": "new", "label": "upgraded build", "variant": "dashed" },
+    { "id": "old-auto", "from": "old", "to": "auto", "label": "bytecode", "variant": "emphasis" },
+    { "id": "auto-merge", "from": "auto", "to": "merge", "label": "inputs", "variant": "emphasis" },
+    { "id": "files-merge", "from": "files", "to": "merge", "label": "inputs" },
+    { "id": "merge-run", "from": "merge", "to": "run", "label": "probes", "variant": "emphasis" },
+    { "id": "old-run", "from": "old", "to": "run", "label": "reference", "variant": "security" },
+    { "id": "new-run", "from": "new", "to": "run", "label": "candidate", "variant": "security" },
+    { "id": "new-api", "from": "new", "to": "api", "label": "signatures" },
+    { "id": "run-report", "from": "run", "to": "report", "label": "differences", "variant": "emphasis" },
+    { "id": "api-report", "from": "api", "to": "report", "label": "API changes" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Verdicts", "items": ["PRESERVED: identical on every input", "CHANGED: old vs new evidence", "REMOVED: callers will break (rename hint)", "INTENDED: changes you declared"] },
+    { "dot": "rose", "title": "No expected values needed", "items": ["The old JAR is the reference", "Inputs come from the bytecode itself", "Reuse JarProof claims for domain cases"] }
+  ]
+}
