@@ -97,6 +97,19 @@ migrateproof diff app-before.jar app-after.jar --probes claims.json  # plus your
 
 <sub>Diagram made with [Archify](https://github.com/tt-a1i/archify); every component is traced to the source lines that implement it in [`assets/diagrams/architecture.archify.json`](assets/diagrams/architecture.archify.json).</sub>
 
+### What happens in one diff
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/diff-workflow-dark.svg">
+    <img src="assets/diagrams/diff-workflow-light.svg" alt="Workflow of one diff: probes are generated from the old JAR's bytecode and merged with any probes file, one test file runs on the old JAR and on the new JAR, and the results are compared. A method missing from the new JAR ends in REMOVED, a different result in CHANGED, identical results in PRESERVED." width="760">
+  </picture>
+</p>
+
+The same generated test runs on both JARs, so the old JAR's answer is the expected value. A method that disappeared is REMOVED, with a rename hint when a look-alike was added.
+
+<sub>Made with [Archify](https://github.com/tt-a1i/archify); each step links to the code that implements it in [`assets/diagrams/diff-workflow.archify.json`](assets/diagrams/diff-workflow.archify.json).</sub>
+
 ## Declare intended changes
 
 Sometimes the upgrade is *meant* to change behaviour, such as a bug fix or a new regulation. Say so, with a reason, in a probes file:

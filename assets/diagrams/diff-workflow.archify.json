@@ -1,0 +1,350 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "MigrateProof \u2014 one diff, old JAR as the oracle",
+  "output": "migrateproof-diff-workflow.html",
+  "quality_profile": "showcase",
+  "locale": "en",
+  "repository": {
+   "url": "https://github.com/shariquefaizi94-beep/migrateproof",
+   "provider": "github",
+   "link_mode": "web",
+   "revision": "62992228ae4ca57c4b1b79e5179eca156df4590e"
+  },
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Your input"
+    },
+    "backend": {
+     "label": "MigrateProof step"
+    },
+    "cloud": {
+     "label": "Real JVM run"
+    },
+    "security": {
+     "label": "Failing verdict"
+    },
+    "database": {
+     "label": "Passing verdict"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "input",
+   "label": "Inputs"
+  },
+  {
+   "id": "tool",
+   "label": "MigrateProof"
+  },
+  {
+   "id": "old",
+   "label": "Old JAR"
+  },
+  {
+   "id": "new",
+   "label": "New JAR"
+  },
+  {
+   "id": "verdict",
+   "label": "Verdict",
+   "variant": "exception"
+  }
+ ],
+ "mainPath": [
+  "oldjar",
+  "auto",
+  "merge",
+  "gen",
+  "oldrun",
+  "compare",
+  "preserved"
+ ],
+ "nodes": [
+  {
+   "id": "oldjar",
+   "lane": "input",
+   "col": 0,
+   "type": "external",
+   "label": "Old JAR",
+   "sublabel": "the behaviour to keep",
+   "sources": [
+    {
+     "path": "migrateproof/cli.py",
+     "line": 20,
+     "label": "run_diff(old, new, \u2026)"
+    }
+   ]
+  },
+  {
+   "id": "probefile",
+   "lane": "input",
+   "col": 2,
+   "type": "external",
+   "label": "Probes file",
+   "sublabel": "optional; JarProof claims work",
+   "sources": [
+    {
+     "path": "migrateproof/probes.py",
+     "line": 112,
+     "label": "load()"
+    }
+   ]
+  },
+  {
+   "id": "auto",
+   "lane": "tool",
+   "col": 1,
+   "type": "backend",
+   "label": "Auto probes",
+   "sublabel": "constants, boundaries, enums",
+   "sources": [
+    {
+     "path": "migrateproof/probes.py",
+     "line": 188,
+     "label": "auto_probes()"
+    }
+   ]
+  },
+  {
+   "id": "merge",
+   "lane": "tool",
+   "col": 2,
+   "type": "backend",
+   "label": "Merge",
+   "sublabel": "one probe per method",
+   "sources": [
+    {
+     "path": "migrateproof/probes.py",
+     "line": 228,
+     "label": "merge()"
+    }
+   ]
+  },
+  {
+   "id": "gen",
+   "lane": "tool",
+   "col": 3,
+   "type": "backend",
+   "label": "Generate test",
+   "sublabel": "same file for both JARs",
+   "sources": [
+    {
+     "path": "migrateproof/compare.py",
+     "line": 116,
+     "end_line": 122,
+     "label": "generate()"
+    }
+   ]
+  },
+  {
+   "id": "oldrun",
+   "lane": "old",
+   "col": 4,
+   "type": "cloud",
+   "label": "Run on old JAR",
+   "sublabel": "java -cp old.jar",
+   "sources": [
+    {
+     "path": "migrateproof/compare.py",
+     "line": 124,
+     "end_line": 127,
+     "label": "twin JVMs"
+    }
+   ]
+  },
+  {
+   "id": "newrun",
+   "lane": "new",
+   "col": 4,
+   "type": "cloud",
+   "label": "Run on new JAR",
+   "sublabel": "java -cp new.jar",
+   "sources": [
+    {
+     "path": "migrateproof/compare.py",
+     "line": 83,
+     "label": "_observe()"
+    }
+   ]
+  },
+  {
+   "id": "compare",
+   "lane": "new",
+   "col": 5,
+   "type": "backend",
+   "label": "Compare",
+   "sublabel": "value, type or exception class",
+   "sources": [
+    {
+     "path": "migrateproof/compare.py",
+     "line": 141,
+     "end_line": 150,
+     "label": "per-input diff"
+    }
+   ]
+  },
+  {
+   "id": "removed",
+   "lane": "verdict",
+   "col": 3,
+   "type": "security",
+   "label": "REMOVED",
+   "sublabel": "+ rename hint",
+   "sources": [
+    {
+     "path": "migrateproof/compare.py",
+     "line": 136,
+     "end_line": 139,
+     "label": "REMOVED"
+    },
+    {
+     "path": "migrateproof/cli.py",
+     "line": 34,
+     "end_line": 36,
+     "label": "rename hint"
+    }
+   ]
+  },
+  {
+   "id": "changed",
+   "lane": "verdict",
+   "col": 4,
+   "type": "security",
+   "label": "CHANGED",
+   "sublabel": "an input differs",
+   "sources": [
+    {
+     "path": "migrateproof/compare.py",
+     "line": 152,
+     "label": "CHANGED"
+    }
+   ]
+  },
+  {
+   "id": "preserved",
+   "lane": "verdict",
+   "col": 5,
+   "type": "database",
+   "label": "PRESERVED",
+   "sublabel": "every input identical",
+   "sources": [
+    {
+     "path": "migrateproof/compare.py",
+     "line": 169,
+     "end_line": 172,
+     "label": "PRESERVED"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "from": "oldjar",
+   "to": "auto",
+   "label": "scan bytecode",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e2",
+   "from": "auto",
+   "to": "merge",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e3",
+   "from": "probefile",
+   "to": "merge",
+   "variant": "default"
+  },
+  {
+   "id": "e4",
+   "from": "merge",
+   "to": "gen",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e5",
+   "from": "gen",
+   "to": "oldrun",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e6",
+   "from": "gen",
+   "to": "newrun",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e7",
+   "from": "oldrun",
+   "to": "compare",
+   "label": "expected",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e8",
+   "from": "newrun",
+   "to": "compare",
+   "label": "actual",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e9",
+   "from": "compare",
+   "to": "preserved",
+   "label": "same",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e11",
+   "from": "compare",
+   "to": "changed",
+   "label": "differs",
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "id": "e12",
+   "from": "newrun",
+   "to": "removed",
+   "label": "method missing",
+   "variant": "security",
+   "role": "error"
+  }
+ ],
+ "semanticChecks": {
+  "allowedRoots": [
+   "oldjar",
+   "probefile"
+  ],
+  "allowedTerminals": [
+   "preserved",
+   "changed",
+   "removed"
+  ]
+ },
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "No test writing",
+   "items": [
+    "Inputs come from the old JAR's own constants",
+    "Your probes and JarProof claims add more"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Fails the build",
+   "items": [
+    "Any CHANGED, REMOVED or ERROR exits non-zero",
+    "A change you declare intended is reported, not failed"
+   ]
+  }
+ ]
+}
