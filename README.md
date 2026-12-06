@@ -8,6 +8,7 @@
 
 [![CI](https://github.com/shariquefaizi94-beep/migrateproof/actions/workflows/ci.yml/badge.svg)](https://github.com/shariquefaizi94-beep/migrateproof/actions/workflows/ci.yml)
 [![Stars](https://img.shields.io/github/stars/shariquefaizi94-beep/migrateproof?style=social)](https://github.com/shariquefaizi94-beep/migrateproof/stargazers)
+[![Release](https://img.shields.io/github/v/release/shariquefaizi94-beep/migrateproof?logo=github)](https://github.com/shariquefaizi94-beep/migrateproof/releases/latest)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-17%2B-ED8B00?logo=openjdk&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-server-334155)
@@ -54,6 +55,12 @@ But legacy systems rarely have tests for the behaviour that matters: the roundin
 - 🚦 **CI gate:** `--strict` fails the pipeline on any unintended difference.
 
 ## Try it in 60 seconds
+
+No Python or Java on your machine? The container has both:
+
+```bash
+docker run --rm ghcr.io/shariquefaizi94-beep/migrateproof demo
+```
 
 Needs Python 3.10+ and a JDK 17+ (`java` on your PATH).
 
