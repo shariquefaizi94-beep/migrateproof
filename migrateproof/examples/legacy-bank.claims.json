@@ -1,0 +1,129 @@
+{
+  "schema": "jarproof/claims@1",
+  "about": "Illustrative claims about examples/legacy-bank.jar. Six are correct. Seven contain the kinds of mistakes AI makes when reading decompiled code: an off-by-one boundary (twice), the wrong rounding mode, a misread string rule, a wrong constant, missed hidden state and an invented method.",
+  "claims": [
+    {
+      "id": "fee-low-balance",
+      "method": "com.legacybank.billing.FeeCalculator#monthlyFee(long)",
+      "statement": "Balances under 1,000.00 (100,000 cents) pay a 25.00 monthly fee.",
+      "examples": [
+        {"args": [0], "returns": 2500},
+        {"args": [99999], "returns": 2500}
+      ],
+      "pure": true
+    },
+    {
+      "id": "fee-threshold-inclusive",
+      "method": "com.legacybank.billing.FeeCalculator#monthlyFee(long)",
+      "statement": "Balances up to and including 1,000.00 pay 25.00; the fee drops to 10.00 above that.",
+      "examples": [
+        {"args": [100000], "returns": 2500},
+        {"args": [100001], "returns": 1000}
+      ]
+    },
+    {
+      "id": "fee-rejects-negative",
+      "method": "com.legacybank.billing.FeeCalculator#monthlyFee(long)",
+      "statement": "A negative balance is rejected with IllegalArgumentException.",
+      "examples": [
+        {"args": [-1], "throws": "java.lang.IllegalArgumentException"}
+      ]
+    },
+    {
+      "id": "fee-annual",
+      "method": "com.legacybank.billing.FeeCalculator#annualFee(long)",
+      "statement": "annualFee returns twelve times the monthly fee.",
+      "examples": [
+        {"args": [0], "returns": 30000}
+      ]
+    },
+    {
+      "id": "interest-two-decimals",
+      "method": "com.legacybank.billing.InterestCalculator#monthlyInterest(java.math.BigDecimal,java.math.BigDecimal)",
+      "statement": "Monthly interest is principal x annual rate / 1200, always with exactly two decimal places.",
+      "examples": [
+        {"args": ["1200.00", "6"], "returns": "6.00"},
+        {"args": ["1000", "3.6"], "returns": "3.00"}
+      ]
+    },
+    {
+      "id": "interest-rounds-half-up",
+      "method": "com.legacybank.billing.InterestCalculator#monthlyInterest(java.math.BigDecimal,java.math.BigDecimal)",
+      "statement": "Interest is rounded half-up to the cent, so 0.125 becomes 0.13.",
+      "examples": [
+        {"args": ["12.00", "12.5"], "returns": "0.13"}
+      ]
+    },
+    {
+      "id": "account-number-mod97",
+      "method": "com.legacybank.accounts.AccountNumberValidator#isValid(java.lang.String)",
+      "statement": "Validates IBAN-style numbers with the ISO 13616 mod-97 check; spaces and lower case are accepted.",
+      "examples": [
+        {"args": ["GB82 WEST 1234 5698 7654 32"], "returns": true},
+        {"args": ["DE89 3704 0044 0532 0130 00"], "returns": true},
+        {"args": ["gb82west12345698765432"], "returns": true},
+        {"args": ["GB82 WEST 1234 5698 7654 33"], "returns": false},
+        {"args": [null], "returns": false}
+      ],
+      "pure": true
+    },
+    {
+      "id": "account-number-rejects-spaces",
+      "method": "com.legacybank.accounts.AccountNumberValidator#isValid(java.lang.String)",
+      "statement": "Account numbers must be written without spaces; a spaced number is rejected.",
+      "examples": [
+        {"args": ["GB82 WEST 1234 5698 7654 32"], "returns": false}
+      ]
+    },
+    {
+      "id": "dormant-after-a-year",
+      "method": "com.legacybank.accounts.StatusRules#classify(int,boolean)",
+      "statement": "An account becomes DORMANT only after more than 365 days without activity.",
+      "examples": [
+        {"args": [364, false], "returns": "ACTIVE"},
+        {"args": [365, false], "returns": "ACTIVE"},
+        {"args": [366, false], "returns": "DORMANT"}
+      ]
+    },
+    {
+      "id": "only-active-can-withdraw",
+      "method": "com.legacybank.accounts.StatusRules#canWithdraw(com.legacybank.accounts.AccountStatus)",
+      "statement": "Only ACTIVE accounts can withdraw.",
+      "examples": [
+        {"args": ["ACTIVE"], "returns": true},
+        {"args": ["DORMANT"], "returns": false},
+        {"args": ["CLOSED"], "returns": false}
+      ]
+    },
+    {
+      "id": "retry-backoff-60s-cap",
+      "method": "com.legacybank.ops.RetryPolicy#delayMillis(int)",
+      "statement": "The retry delay starts at 200 ms, doubles each attempt and is capped at 60 seconds.",
+      "examples": [
+        {"args": [1], "returns": 200},
+        {"args": [2], "returns": 400},
+        {"args": [20], "returns": 60000}
+      ]
+    },
+    {
+      "id": "business-days-exclusive",
+      "method": "com.legacybank.calendar.BusinessDays#between(java.time.LocalDate,java.time.LocalDate)",
+      "statement": "Counts weekdays from the start date (inclusive) to the end date (exclusive) and rejects a reversed range.",
+      "examples": [
+        {"args": ["2026-12-07", "2026-12-14"], "returns": 5},
+        {"args": ["2026-12-05", "2026-12-07"], "returns": 0},
+        {"args": ["2026-12-07", "2026-12-07"], "returns": 0},
+        {"args": ["2026-12-14", "2026-12-07"], "throws": "IllegalArgumentException"}
+      ]
+    },
+    {
+      "id": "transaction-id-stable",
+      "method": "com.legacybank.ops.TransactionIds#next()",
+      "statement": "next() formats the reference number and has no side effects.",
+      "examples": [
+        {"args": [], "returns": "TX000001"}
+      ],
+      "pure": true
+    }
+  ]
+}
